@@ -14,22 +14,13 @@ Relevant endpoints:
 
 from typing import Any, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-if hasattr(BaseModel, "model_config"):
-    from pydantic import ConfigDict
+class VistopiaModel(BaseModel):
+    """Shared base model for Vistopia API schemas."""
 
-    class VistopiaModel(BaseModel):
-        """Shared base model for Vistopia API schemas."""
-
-        model_config = ConfigDict(extra="allow")
-else:
-    class VistopiaModel(BaseModel):
-        """Shared base model for Vistopia API schemas."""
-
-        class Config:
-            extra = "allow"
+    model_config = ConfigDict(extra="allow")
 
 
 class Article(VistopiaModel):
@@ -270,12 +261,8 @@ class SubscriptionsList(PaginationMeta):
 
 
 def validate_model(model_cls, payload):
-    if hasattr(model_cls, "model_validate"):
-        return model_cls.model_validate(payload)
-    return model_cls.parse_obj(payload)
+    return model_cls.model_validate(payload)
 
 
 def dump_model(model):
-    if hasattr(model, "model_dump"):
-        return model.model_dump()
-    return model.dict()
+    return model.model_dump()

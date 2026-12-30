@@ -15,9 +15,7 @@ from vistopia.models import (
 
 
 def _field_names(model_cls):
-    if hasattr(model_cls, "model_fields"):
-        return set(model_cls.model_fields.keys())
-    return set(model_cls.__fields__.keys())
+    return set(model_cls.model_fields.keys())
 
 
 def test_models_cover_all_keys_used_by_runtime_code():
