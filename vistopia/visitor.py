@@ -121,7 +121,7 @@ class Visitor:
                 if not fname.exists():
                     urlretrieve(article.content_url, fname)
 
-                    with open(fname) as f:
+                    with open(fname, encoding="utf-8") as f:
                         content = f.read()
 
                     content = content.replace(
@@ -129,7 +129,7 @@ class Visitor:
                         "https://api.vistopia.com.cn/assets/article/course.css"
                     )
 
-                    with open(fname, "w") as f:
+                    with open(fname, "w", encoding="utf-8") as f:
                         f.write(content)
 
     def save_transcript_with_single_file(self, id: int,
