@@ -25,7 +25,7 @@ if hasattr(BaseModel, "model_config"):
 
         model_config = ConfigDict(extra="allow")
 else:
-    class VistopiaModel(BaseModel):
+    class VistopiaModel(BaseModel):  # type: ignore[no-redef]
         """Shared base model for Vistopia API schemas."""
 
         class Config:
