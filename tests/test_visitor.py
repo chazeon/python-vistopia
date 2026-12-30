@@ -85,3 +85,48 @@ def test_search(visitor: Visitor, keyword: str, expected: tuple):
             item.data_type,
         ) == expected for item in data
     ])
+
+
+def test_save_transcript_uses_utf8_encoding(visitor, tmp_path, monkeypatch):
+    import builtins
+    from types import SimpleNamespace
+
+    html_content = (
+        '<!DOCTYPE html><html><head>'
+        '<link rel="stylesheet" href="/assets/article/course.css">'
+        '</head><body>中文文稿内容 • ★ U0001f680</body></html>'
+    )
+
+    fake_article = SimpleNamespace(
+        sort_number="1",
+        title="第一讲",
+        content_url="https://example.com/article.html",
+    )
+    fake_catalog = SimpleNamespace(
+        title="测试节目",
+        catalog=[SimpleNamespace(part=[fake_article])],
+    )
+
+    def fake_urlretrieve(url, filename):
+        Path(filename).write_bytes(html_content.encode("utf-8"))
+        return str(filename), None
+
+    real_open = builtins.open
+
+    def gbk_default_open(file, mode="r", *args, **kwargs):
+        if "b" not in mode and "encoding" not in kwargs:
+            kwargs["encoding"] = "gbk"
+        return real_open(file, mode, *args, **kwargs)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(visitor, "get_catalog", lambda id: fake_catalog)
+    monkeypatch.setattr("vistopia.visitor.urlretrieve", fake_urlretrieve)
+    monkeypatch.setattr(builtins, "open", gbk_default_open)
+
+    visitor.save_transcript(id=1, episodes={1})
+
+    saved = tmp_path / "测试节目" / "第一讲.html"
+    assert saved.exists()
+    text = saved.read_text(encoding="utf-8")
+    assert "https://api.vistopia.com.cn/assets/article/course.css" in text
+    assert "中文文稿内容 • ★ U0001f680" in text
